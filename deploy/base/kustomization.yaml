@@ -11,4 +11,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/aliayman38/ai381-lab2
-    newTag: this-tag-does-not-exist
+    newTag: 8b6ea1d
