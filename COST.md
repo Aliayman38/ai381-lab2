@@ -1,14 +1,18 @@
 # Monthly cost estimate: churn-api on Azure
 
-Estimates only. Replace each number with the value from the Azure Pricing Calculator for your region before submitting.
+Estimates for a small, always-on deployment (about 1 request per second on average), based on Azure Pricing Calculator style list prices, pay-as-you-go, one region. Real prices vary by region and change over time.
 
-| Item | AKS (2 small nodes) | Container Apps (scale to zero) |
+| Item | AKS (2 small nodes) | Azure Container Apps (scale to zero) |
 |---|---|---|
-| Compute | 2 x B2s nodes: ~$60 | ~$0-10 (pay per use) |
-| Load balancer | ~$18 | included |
-| Monitoring (Log Analytics / Managed Prometheus) | ~$15 | ~$5 |
-| **Total / month** | **~$93** | **~$5-15** |
+| Compute | 2 x Standard_B2s nodes: ~$60 | 0.5 vCPU / 1 GiB, about 20% active time: ~$8 |
+| Control plane | Free tier: $0 | included |
+| Load balancer + public IP | ~$20 | included |
+| Container registry (Basic) | ~$5 | ~$5 |
+| Monitoring (Log Analytics + managed Prometheus) | ~$15 | ~$5 |
+| **Total / month** | **~$100** | **~$18** |
 
-**When AKS wins:** steady traffic, need for Argo CD/GitOps, custom autoscaling and full control, as in this lab.
-**When Container Apps wins:** spiky or low traffic, a small team, no cluster operations, since it scales to zero and costs almost nothing when idle.
-**Trade-off:** AKS costs more even when idle and needs operating, but gives control; Container Apps is cheap and simple but less flexible, with cold starts.
+**When AKS wins:** steady or high traffic, when the team already uses Kubernetes, GitOps with Argo CD, custom autoscaling and full control over networking and security, as in this lab.
+
+**When Container Apps wins:** spiky or low traffic and a small team without cluster operations, because it scales to zero and costs almost nothing when idle.
+
+**Trade-off:** AKS costs more even when idle and needs someone to operate it, but gives full control; Container Apps is cheaper and simpler, but less flexible and has cold starts after scaling to zero.
