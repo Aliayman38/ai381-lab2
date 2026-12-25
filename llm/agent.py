@@ -64,6 +64,14 @@ TOOLS = [
     }
 ]
 
+# The small model sometimes called the tool with invented customer data for plain price questions. So the tool is offered
+# only when the question is about a customer leaving and gives at least one number about that customer.
+CHURN_WORDS = re.compile(r"\b(leave|leaving|churn|cancel)\b|غادر|يترك|يلغي", re.IGNORECASE)
+
+
+def needs_churn_tool(question: str) -> bool:
+    return bool(CHURN_WORDS.search(question) and re.search(r"\d", question))
+
 
 def get_client():
     from openai import OpenAI
@@ -105,11 +113,12 @@ def answer(question: str, client=None, model: str | None = None) -> dict:
         {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {question}"},
     ]
     tool_calls = []
+    tools = {"tools": TOOLS} if needs_churn_tool(question) else {}
 
     for _ in range(3):  # at most three rounds: the model may call the tool once, then answers
         reply = client.chat.completions.create(
-            model=model, messages=messages, tools=TOOLS, temperature=0, max_tokens=300,
-            extra_body=settings.NO_THINKING,
+            model=model, messages=messages, temperature=0, max_tokens=300,
+            extra_body=settings.NO_THINKING, **tools,
         )
         msg = reply.choices[0].message
         if not msg.tool_calls:
