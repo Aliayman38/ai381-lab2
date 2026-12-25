@@ -1,3 +1,5 @@
+import pytest
+
 from llm import agent
 from llm.retrieval import retrieve
 from llm.tests.fake_llm import FakeClient
@@ -28,3 +30,17 @@ def test_agent_calls_the_churn_tool(monkeypatch):
     out = agent.answer("Will a month-to-month fiber customer with 5 months tenure leave?", client=FakeClient())
     assert out["tool_calls"][0]["name"] == "predict_churn"
     assert "0.71" in out["answer"]
+
+
+@pytest.mark.parametrize(
+    "question, offered",
+    [
+        ("Will a customer with 5 months tenure, 89.9 monthly charges and 3 support calls leave?", True),
+        ("هل سيغادر عميل مدة اشتراكه 5 أشهر واتصل بالدعم 3 مرات؟", True),
+        ("How much do I save with a one-year contract compared with month-to-month?", False),
+        ("What fee do I pay if I cancel my two-year contract early?", False),
+        ("How much does the Fiber 100 plan cost per month?", False),
+    ],
+)
+def test_churn_tool_is_offered_only_for_a_specific_customer(question, offered):
+    assert agent.needs_churn_tool(question) is offered
